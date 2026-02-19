@@ -1,16 +1,27 @@
 const { createClient } = require("redis");
 
 const redisClient = createClient({
-  url: "redis://localhost:6379",
+  url: process.env.REDIS_URL,
+  socket: {
+    tls: true,
+    rejectUnauthorized: false,
+  },
 });
 
 redisClient.on("error", (err) => {
   console.error("Redis Error:", err);
 });
 
-(async () => {
-  await redisClient.connect();
-  console.log("Connected to Redis");
-})();
+const connectRedis = async () => {
+  try {
+    if (!redisClient.isOpen) {
+      await redisClient.connect();
+      console.log("Connected to Cloud Redis");
+    }
+  } catch (error) {
+    console.error("Failed to connect Redis:", error);
+  }
+};
 
-module.exports = redisClient;
+module.exports = { redisClient, connectRedis };
+
