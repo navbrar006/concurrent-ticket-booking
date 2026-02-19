@@ -1,0 +1,13 @@
+const { lockSeat } = require("../utils/seatLock");
+
+const bookSeat = async (seatId, userId) => {
+  const locked = await lockSeat(seatId, userId);
+
+  if (!locked) {
+    return { success: false, message: "Seat already booked or locked!" };
+  }
+
+  return { success: true, message: "Seat booked successfully!" };
+};
+
+module.exports = { bookSeat };
